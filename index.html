@@ -1,4 +1,29 @@
-<!DOCTYPE html>
+[11:27, 2026年12月30日] WHY: <!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>雙 AI 協作橋樑 | Dual-AI Bridge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "SF Pro Text", "Inter", "Noto Sans TC", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .step-active {
+      border-color: #2563eb;
+     …
+[11:40, 2026年12月30日] WHY: <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
@@ -320,72 +345,19 @@
 
     const DEMO_RESPONSES = {
       copywriting: {
-        step1: `週末想飲返杯靚咖啡充電？☕✨
-
-今個星期六、日限定，精選咖啡豆／掛耳套裝全線 *9 折*！
-無論喺屋企慢沖定帶返工提神，一樣咁啱飲。
-
-📍 數量有限，售完即止
-👉 即刻 DM 我哋或者撳 Bio 連結留貨啦！
-
-#香港咖啡 #週末限定 #咖啡套裝 #HongKongCoffee`,
-        step2: `整體語氣自然、重點都齊，不過有 3 個位可以執得再好啲：
-1. *鉤子可以更具體*：開頭「想飲返杯靚咖啡」稍為普通，建議加入「唔使排隊／喺屋企都沖到」嘅畫面感。
-2. *優惠細節未夠清楚*：最好補返「9 折優惠只做到星期日幾點」或者「包唔包送貨／自取」，減少客人再 DM 問重複問題。
-3. *減少多餘標記*：初稿入面用咗 Markdown 星號 \**9 折**\，直接貼落 IG 係唔會變粗體嘅，記得走星號。`,
-        step3: `週末唔使出街排隊，喺屋企都沖到一杯香濃靚咖啡 ☕
-
-今個星期六至日（23:59 止）限定，精選咖啡豆／掛耳套裝一律 9 折！
-無論放假慢慢叹，定備定星期一返工提神都啱用。
-
-📦 支援順豐到付或門市自取
-👉 有興趣即刻 DM 我哋，或者去 Bio 連結落單留貨！
-
-#香港咖啡 #週末限定 #咖啡套裝 #HomeCafeHK`
+        step1: "週末想飲返杯靚咖啡充電？☕✨\n\n今個星期六、日限定，精選咖啡豆／掛耳套裝全線 *9 折*！\n無論喺屋企慢沖定帶返工提神，一樣咁啱飲。\n\n📍 數量有限，售完即止\n👉 即刻 DM 我哋或者撳 Bio 連結留貨啦！\n\n#香港咖啡 #週末限定 #咖啡套裝 #HongKongCoffee",
+        step2: "整體語氣自然、重點都齊，不過有 3 個位可以執得再好啲：\n1. *鉤子可以更具體：開頭「想飲返杯靚咖啡」稍為普通，建議加入「唔使排隊／喺屋企都沖到」嘅畫面感。\n2. **優惠細節未夠清楚：最好補返「9 折優惠只做到星期日幾點」或者「包唔包送貨／自取」，減少客人再 DM 問重複問題。\n3. **減少多餘標記：初稿入面用咗 Markdown 星號「9 折*」，直接貼落 IG 係唔會變粗體嘅，記得走星號。",
+        step3: "週末唔使出街排隊，喺屋企都沖到一杯香濃靚咖啡 ☕\n\n今個星期六至日（23:59 止）限定，精選咖啡豆／掛耳套裝一律 9 折！\n無論放假慢慢叹，定備定星期一返工提神都啱用。\n\n📦 支援順豐到付或門市自取\n👉 有興趣即刻 DM 我哋，或者去 Bio 連結落單留貨！\n\n#香港咖啡 #週末限定 #咖啡套裝 #HomeCafeHK"
       },
       devil: {
-        step1: `建議用「3 分鐘晨間啟動法」：
-1. 每朝開 iPad 喺「備忘錄」開一張新卡片，只寫 3 件今日必做事項。
-2. 每件事後面標明預計需時（例如 30 分鐘）。
-3. 放入 iPad 主畫面小工具，全日睇住唔好開太多分頁。`,
-        step2: `方案簡單易起步，但有 3 個常見盲點：
-1. *冇講點揀嗰 3 件事*：如果清單有 10 件事，朝早會諗好耐揀邊 3 件，結果拖延咗。
-2. *無考慮突發插隊*：一旦晏晝有急事，成張卡片就亂晒，冇備用處理規則。
-3. *缺少收工回顧*：今日做唔完嗰件，聽日點處理？如果淨係開新卡，會愈積愈多。`,
-        step3: `升級版「3 分鐘晨間啟動法」：
-1. *前一晚先寫好*：臨收工寫定聽日必做 3 件事（1 件最重要 ＋ 2 件快速完成），第二朝直接開工唔使糾結。
-2. *標註時間同緩衝*：每件事寫上預計需時，中間預留 30 分鐘「突發緩衝區」，有人插隊都唔會崩盤。
-3. *只放 1 張固定備忘錄*：唔使日日開新卡，做完就剔走；未做完嘅順延去第二日「最重要」嗰格，保持主畫面清爽。`
+        step1: "建議用「3 分鐘晨間啟動法」：\n1. 每朝開 iPad 喺「備忘錄」開一張新卡片，只寫 3 件今日必做事項。\n2. 每件事後面標明預計需時（例如 30 分鐘）。\n3. 放入 iPad 主畫面小工具，全日睇住唔好開太多分頁。",
+        step2: "方案簡單易起步，但有 3 個常見盲點：\n1. *冇講點揀嗰 3 件事：如果清單有 10 件事，朝早會諗好耐揀邊 3 件，結果拖延咗。\n2. **無考慮突發插隊：一旦晏晝有急事，成張卡片就亂晒，冇備用處理規則。\n3. **缺少收工回顧*：今日做唔完嗰件，聽日點處理？如果淨係開新卡，會愈積愈多。",
+        step3: "升級版「3 分鐘晨間啟動法」：\n1. *前一晚先寫好：臨收工寫定聽日必做 3 件事（1 件最重要 ＋ 2 件快速完成），第二朝直接開工唔使糾結。\n2. **標註時間同緩衝：每件事寫上預計需時，中間預留 30 分鐘「突發緩衝區」，有人插隊都唔會崩盤。\n3. **只放 1 張固定備忘錄*：唔使日日開新卡，做完就剔走；未做完嘅順延去第二日「最重要」嗰格，保持主畫面清爽。"
       },
       code: {
-        step1: `function formatHKD(amount) {
-  // 將數字轉為 HK$ 加千分位格式
-  return 'HK$' + Number(amount).toLocaleString('en-HK');
-}
-
-// 測試
-console.log(formatHKD(12500)); // HK$12,500`,
-        step2: `呢段寫法夠簡潔，但有 3 個邊界情況未處理：
-1. *無效輸入會出 NaN*：如果傳入 \null\、\""\ 或 \"abc"\，會輸出 \HK$NaN\。
-2. *小數位唔一致*：例如 \12500.5\ 會顯示 \HK$12,500.5\，唔係標準貨幣格式。
-3. *負數符號位置*：\-500\ 會變成 \HK$-500\，正常應該係 \-HK$500\。`,
-        step3: `function formatHKD(amount, showDecimals = false) {
-  const num = Number(amount);
-  if (!Number.isFinite(num)) return 'HK$0';
-
-  const absFormatted = Math.abs(num).toLocaleString('en-HK', {
-    minimumFractionDigits: showDecimals ? 2 : 0,
-    maximumFractionDigits: showDecimals ? 2 : 0
-  });
-
-  return (num < 0 ? '-' : '') + 'HK$' + absFormatted;
-}
-
-// 測試
-console.log(formatHKD(12500));        // HK$12,500
-console.log(formatHKD(-500));         // -HK$500
-console.log(formatHKD(12500.5, true));// HK$12,500.50
-console.log(formatHKD('abc'));        // HK$0`
+        step1: "function formatHKD(amount) {\n  // 將數字轉為 HK$ 加千分位格式\n  return 'HK$' + Number(amount).toLocaleString('en-HK');\n}\n\n// 測試\nconsole.log(formatHKD(12500)); // HK$12,500",
+        step2: "呢段寫法夠簡潔，但有 3 個邊界情況未處理：\n1. *無效輸入會出 NaN：如果傳入 null、空字串 \"\" 或 \"abc\"，會輸出 HK$NaN。\n2. **小數位唔一致：例如 12500.5 會顯示 HK$12,500.5，唔係標準貨幣格式。\n3. **負數符號位置*：-500 會變成 HK$-500，正常應該係 -HK$500。",
+        step3: "function formatHKD(amount, showDecimals = false) {\n  const num = Number(amount);\n  if (!Number.isFinite(num)) return 'HK$0';\n\n  const absFormatted = Math.abs(num).toLocaleString('en-HK', {\n    minimumFractionDigits: showDecimals ? 2 : 0,\n    maximumFractionDigits: showDecimals ? 2 : 0\n  });\n\n  return (num < 0 ? '-' : '') + 'HK$' + absFormatted;\n}\n\n// 測試\nconsole.log(formatHKD(12500));        // HK$12,500\nconsole.log(formatHKD(-500));         // -HK$500\nconsole.log(formatHKD(12500.5, true));// HK$12,500.50\nconsole.log(formatHKD('abc'));        // HK$0"
       }
     };
 
@@ -481,7 +453,7 @@ console.log(formatHKD('abc'));        // HK$0`
     function formatSimpleMarkdown(text) {
       let safe = escapeHtml(text);
       safe = safe.replace(/\\(.+?)\\/g, '<strong>$1</strong>');
-      safe = safe.replace(/([^\n]+)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 text-[12px] text-slate-800">$1</code>');
+      safe = safe.replace(/\x60([^\x60\n]+)\x60/g, '<code class="rounded bg-slate-100 px-1 py-0.5 text-[12px] text-slate-800">$1</code>');
       return safe;
     }
 
@@ -611,54 +583,54 @@ console.log(formatHKD('abc'));        // HK$0`
       el.btnCopyAll.disabled = state.messages.length === 0;
       const html = state.messages.map((m, idx) => {
         if (m.role === 'user') {
-          return `
-            <div class="flex justify-end">
-              <div class="max-w-[88%] rounded-2xl rounded-tr-sm bg-slate-900 px-4 py-3 text-sm text-white shadow-sm">
-                <div class="mb-1 flex items-center justify-between gap-4 text-[11px] text-slate-300">
-                  <span class="font-semibold">你嘅任務</span>
-                  <span>${escapeHtml(m.time)}</span>
-                </div>
-                <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
-              </div>
-            </div>`;
+          return '<div class="flex justify-end">'
+            + '<div class="max-w-[88%] rounded-2xl rounded-tr-sm bg-slate-900 px-4 py-3 text-sm text-white shadow-sm">'
+            + '<div class="mb-1 flex items-center justify-between gap-4 text-[11px] text-slate-300">'
+            + '<span class="font-semibold">你嘅任務</span>'
+            + '<span>' + escapeHtml(m.time) + '</span>'
+            + '</div>'
+            + '<div class="whitespace-pre-wrap leading-relaxed">' + escapeHtml(m.text) + '</div>'
+            + '</div></div>';
         }
         if (m.role === 'error') {
-          return `
-            <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-              <div class="mb-1 font-bold text-xs">連線出錯 · ${escapeHtml(m.sender)}</div>
-              <div class="whitespace-pre-wrap leading-relaxed text-xs">${escapeHtml(m.text)}</div>
-            </div>`;
+          return '<div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">'
+            + '<div class="mb-1 font-bold text-xs">連線出錯 · ' + escapeHtml(m.sender) + '</div>'
+            + '<div class="whitespace-pre-wrap leading-relaxed text-xs">' + escapeHtml(m.text) + '</div>'
+            + '</div>';
         }
         const isA = m.role === 'A';
         const wrapCls = isA ? 'border-blue-100 bg-blue-50/50' : 'border-teal-100 bg-teal-50/50';
         const badgeCls = isA ? 'bg-blue-600 text-white' : 'bg-teal-600 text-white';
         const tagCls = isA ? 'text-blue-700' : 'text-teal-700';
-        return `
-          <div class="rounded-2xl border ${wrapCls} p-4 shadow-sm">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${badgeCls}">${isA ? 'A' : 'B'}</span>
-                <span class="truncate text-xs font-bold ${tagCls}">${escapeHtml(m.sender)}</span>
-                <span class="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-500 border border-slate-200/70">${escapeHtml(m.stepLabel)}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] text-slate-400">${escapeHtml(m.time)}</span>
-                <button type="button" data-copy-idx="${idx}" class="copy-msg-btn rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">複製</button>
-              </div>
-            </div>
-            <div class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">${formatSimpleMarkdown(m.text)}</div>
-          </div>`;
+        return '<div class="rounded-2xl border ' + wrapCls + ' p-4 shadow-sm">'
+          + '<div class="mb-2 flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="flex items-center gap-2 min-w-0">'
+          + '<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ' + badgeCls + '">' + (isA ? 'A' : 'B') + '</span>'
+          + '<span class="truncate text-xs font-bold ' + tagCls + '">' + escapeHtml(m.sender) + '</span>'
+          + '<span class="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-500 border border-slate-200/70">' + escapeHtml(m.stepLabel) + '</span>'
+          + '</div>'
+          + '<div class="flex items-center gap-2">'
+          + '<span class="text-[11px] text-slate-400">' + escapeHtml(m.time) + '</span>'
+          + '<button type="button" data-copy-idx="' + idx + '" class="copy-msg-btn rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">複製</button>'
+          + '</div>'
+          + '</div>'
+          + '<div class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">' + formatSimpleMarkdown(m.text) + '</div>'
+          + '</div>';
       }).join('');
 
-      const typingHtml = typingRole ? `
-        <div class="flex items-center gap-3 rounded-2xl border border-dashed ${typingRole === 'A' ? 'border-blue-200 bg-blue-50/30' : 'border-teal-200 bg-teal-50/30'} px-4 py-3 text-xs font-medium text-slate-600">
-          <div class="flex items-center gap-1">
-            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
-            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
-            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
-          </div>
-          <span>${typingRole === 'A' ? escapeHtml(el.nameA.value) : escapeHtml(el.nameB.value)} 正在思考回覆…</span>
-        </div>` : '';
+      const typingBorder = typingRole === 'A' ? 'border-blue-200 bg-blue-50/30' : 'border-teal-200 bg-teal-50/30';
+      const typingDot = typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500';
+      const typingName = typingRole === 'A' ? escapeHtml(el.nameA.value) : escapeHtml(el.nameB.value);
+      const typingHtml = typingRole ? (
+        '<div class="flex items-center gap-3 rounded-2xl border border-dashed ' + typingBorder + ' px-4 py-3 text-xs font-medium text-slate-600">'
+        + '<div class="flex items-center gap-1">'
+        + '<span class="typing-dot h-2 w-2 rounded-full ' + typingDot + '"></span>'
+        + '<span class="typing-dot h-2 w-2 rounded-full ' + typingDot + '"></span>'
+        + '<span class="typing-dot h-2 w-2 rounded-full ' + typingDot + '"></span>'
+        + '</div>'
+        + '<span>' + typingName + ' 正在思考回覆…</span>'
+        + '</div>'
+      ) : '';
 
       el.threadContainer.innerHTML = html + typingHtml;
       el.threadContainer.scrollTop = el.threadContainer.scrollHeight;
@@ -685,14 +657,14 @@ console.log(formatHKD('abc'));        // HK$0`
         apiKey = el.keyA.value.trim();
       }
       if (!apiKey) {
-        throw new Error(請先填寫 AI ${which} 嘅 API Key（或者切換返「示範模式」試玩）。);
+        throw new Error('請先填寫 AI ' + which + ' 嘅 API Key（或者切換返「示範模式」試玩）。');
       }
       if (!model) {
-        throw new Error(請先填寫 AI ${which} 嘅模型名稱。);
+        throw new Error('請先填寫 AI ' + which + ' 嘅模型名稱。');
       }
 
       if (provider === 'gemini') {
-        const url = https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)};
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -704,7 +676,7 @@ console.log(formatHKD('abc'));        // HK$0`
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error?.message || HTTP ${res.status} 錯誤);
+          throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status + ' 錯誤'));
         }
         const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
         if (!text) throw new Error('API 冇返回文字內容。');
@@ -717,7 +689,7 @@ console.log(formatHKD('abc'));        // HK$0`
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': Bearer ${apiKey}
+            'Authorization': 'Bearer ' + apiKey
           },
           signal,
           body: JSON.stringify({
@@ -730,7 +702,7 @@ console.log(formatHKD('abc'));        // HK$0`
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error?.message || HTTP ${res.status} 錯誤);
+          throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status + ' 錯誤'));
         }
         const text = data?.choices?.[0]?.message?.content?.trim();
         if (!text) throw new Error('API 冇返回文字內容。');
@@ -775,10 +747,10 @@ console.log(formatHKD('abc'));        // HK$0`
         if (state.mode === 'demo') {
           await sleep(850, signal);
           replyA1 = isCustomDemo
-            ? 【示範回覆｜針對你嘅任務】\n「${task}」\n\n以下係 ${nameA} 幫你草擬嘅第一版結構：\n1. 先用一句簡短吸睛嘅開場講出重點。\n2. 用 2-3 點條列核心好處或執行步驟，方便手機閱讀。\n3. 最後加一個清晰嘅下一步行動（例如即刻試做／聯絡留位）。
+            ? '【示範回覆｜針對你嘅任務】\n「' + task + '」\n\n以下係 ' + nameA + ' 幫你草擬嘅第一版結構：\n1. 先用一句簡短吸睛嘅開場講出重點。\n2. 用 2-3 點條列核心好處或執行步驟，方便手機閱讀。\n3. 最後加一個清晰嘅下一步行動（例如即刻試做／聯絡留位）。'
             : demoSet.step1;
         } else {
-          replyA1 = await callRealAPI('A', sysA, 用戶任務：\n${task}, signal);
+          replyA1 = await callRealAPI('A', sysA, '用戶任務：\n' + task, signal);
         }
         state.messages.push({ role: 'A', sender: nameA, stepLabel: '步驟 1 · 初稿', text: replyA1, time: nowTime() });
         updateStepsUI(2, [1]);
@@ -790,10 +762,10 @@ console.log(formatHKD('abc'));        // HK$0`
         if (state.mode === 'demo') {
           await sleep(950, signal);
           replyB = isCustomDemo
-            ? 【示範審核｜${nameB} 檢查結果】\n睇過 ${nameA} 嘅初稿，有幾個具體位可以再優化：\n1. 開場可以再貼地啲，直接講清楚對象同解決到咩問題。\n2. 補充具體數字、時間或限制條件，減少讀者疑惑。\n3. 刪走多餘嘅修飾詞，令手機畫面更易一眼睇晒。
+            ? '【示範審核｜' + nameB + ' 檢查結果】\n睇過 ' + nameA + ' 嘅初稿，有幾個具體位可以再優化：\n1. 開場可以再貼地啲，直接講清楚對象同解決到咩問題。\n2. 補充具體數字、時間或限制條件，減少讀者疑惑。\n3. 刪走多餘嘅修飾詞，令手機畫面更易一眼睇晒。'
             : demoSet.step2;
         } else {
-          const promptForB = 用戶原本嘅任務：\n${task}\n\n${nameA} 剛才寫咗以下初稿：\n${replyA1}\n\n請根據你嘅角色要求進行審查並提出具體改善建議。;
+          const promptForB = '用戶原本嘅任務：\n' + task + '\n\n' + nameA + ' 剛才寫咗以下初稿：\n' + replyA1 + '\n\n請根據你嘅角色要求進行審查並提出具體改善建議。';
           replyB = await callRealAPI('B', sysB, promptForB, signal);
         }
         state.messages.push({ role: 'B', sender: nameB, stepLabel: '步驟 2 · 審核意見', text: replyB, time: nowTime() });
@@ -808,10 +780,10 @@ console.log(formatHKD('abc'));        // HK$0`
           if (state.mode === 'demo') {
             await sleep(900, signal);
             replyA2 = isCustomDemo
-              ? 【示範定稿｜吸收 ${nameB} 意見後】\n針對「${task}」：\n• 重點明確化：直接交代核心價值與對象。\n• 補充細節：加入實際條件、步驟與時間節點。\n• 精簡排版：改成短句同重點條列，啱晒手機即時閱覽同分享。\n\n（切換到右上角「真實 API」並填 Key，就會由真模型即時幫你度身寫出定稿！）
+              ? '【示範定稿｜吸收 ' + nameB + ' 意見後】\n針對「' + task + '」：\n• 重點明確化：直接交代核心價值與對象。\n• 補充細節：加入實際條件、步驟與時間節點。\n• 精簡排版：改成短句同重點條列，啱晒手機即時閱覽同分享。\n\n（切換到右上角「真實 API」並填 Key，就會由真模型即時幫你度身寫出定稿！）'
               : demoSet.step3;
           } else {
-            const promptForA2 = 用戶原本嘅任務：\n${task}\n\n你剛才嘅初稿：\n${replyA1}\n\n${nameB} 嘅審核意見：\n${replyB}\n\n請結合審核意見，直接輸出最終修訂定稿（唔好重覆解釋修改過程，除非必要）。;
+            const promptForA2 = '用戶原本嘅任務：\n' + task + '\n\n你剛才嘅初稿：\n' + replyA1 + '\n\n' + nameB + ' 嘅審核意見：\n' + replyB + '\n\n請結合審核意見，直接輸出最終修訂定稿（唔好重覆解釋修改過程，除非必要）。';
             replyA2 = await callRealAPI('A', sysA, promptForA2, signal);
           }
           state.messages.push({ role: 'A', sender: nameA, stepLabel: '步驟 3 · 修訂定稿', text: replyA2, time: nowTime() });
@@ -884,7 +856,7 @@ console.log(formatHKD('abc'));        // HK$0`
     el.btnCopyAll.addEventListener('click', () => {
       const full = state.messages
         .filter(m => m.role !== 'error')
-        .map(m => m.role === 'user' ? 【任務】\n${m.text} : 【${m.sender}｜${m.stepLabel}】\n${m.text})
+        .map(m => m.role === 'user' ? ('【任務】\n' + m.text) : ('【' + m.sender + '｜' + m.stepLabel + '】\n' + m.text))
         .join('\n\n---\n\n');
       if (full) copyText(full);
     });
