@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>雙 AI 協作橋樑 | Dual-AI Bridge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "SF Pro Text", "Inter", "Noto Sans TC", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .step-active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+    .step-active-b {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+      color: #0f766e;
+    }
+    .step-done {
+      border-color: #10b981;
+      background-color: #ecfdf5;
+      color: #047857;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .typing-dot {
+      animation: pulse-dot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    .toast-enter {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3"/><path d="M12 18v3"/><path d="m4.93 4.93 2.12 2.12"/><path d="m16.95 16.95 2.12 2.12"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m4.93 19.07 2.12-2.12"/><path d="m16.95 7.05 2.12-2.12"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">雙 AI 協作橋樑</h1>
+          <p class="truncate text-xs text-slate-500">iPad / iPhone Safari 專用工作流</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="flex shrink-0 items-center rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <button id="btnModeDemo" type="button" class="rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm transition">
+          示範模式
+        </button>
+        <button id="btnModeLive" type="button" class="rounded-lg px-3 py-1.5 text-slate-600 transition hover:text-slate-900">
+          真實 API
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+    <!-- Mode Info Banner -->
+    <div id="demoBanner" class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-3 text-sm text-blue-900">
+      <div class="flex items-start gap-2.5">
+        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">i</span>
+        <p class="leading-relaxed">
+          而家係<strong>免 Key 示範模式</strong>，你可以即刻試玩「AI A 起草 → AI B 審核 → AI A 修訂定稿」嘅自動傳話流程。想接真模型，撳右上角切換到「<strong>真實 API</strong>」。
+        </p>
+      </div>
+    </div>
+
+    <div id="liveBanner" class="mb-5 hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div class="flex items-start gap-2.5">
+        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white">!</span>
+        <p class="leading-relaxed">
+          你嘅 <strong>API Key 只會留喺呢部機嘅瀏覽器內</strong>，直接經 HTTPS 呼叫官方 API，唔會上傳去任何第三方伺服器。若想關閉即清走，可取消勾選「記住 API Key」。
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Left Column: Setup Panel -->
+      <section class="lg:col-span-5 space-y-4">
+        <!-- Presets -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">1. 快速套用協作範本</h2>
+            <span class="text-xs text-slate-400">一鍵填角色</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <button type="button" data-preset="copywriting" class="preset-btn rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-left text-xs font-semibold text-blue-800 transition hover:bg-blue-100">
+              寫文案 ＋ 審稿
+              <span class="mt-0.5 block font-normal text-blue-600">起草再執語氣與重點</span>
+            </button>
+            <button type="button" data-preset="devil" class="preset-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              方案 ＋ 挑錯
+              <span class="mt-0.5 block font-normal text-slate-500">諗點子再搵漏洞</span>
+            </button>
+            <button type="button" data-preset="code" class="preset-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              寫 Code ＋ 搵 Bug
+              <span class="mt-0.5 block font-normal text-slate-500">產出再檢查邊界情況</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Roles -->
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">2. 設定兩個 AI 分工</h2>
+            <select id="roundsSelect" aria-label="協作步驟數" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none">
+              <option value="3" selected>3 步：A起草 → B審核 → A定稿</option>
+              <option value="2">2 步：A回答 → B覆核</option>
+            </select>
+          </div>
+
+          <!-- AI A Card -->
+          <div class="rounded-xl border border-blue-100 bg-blue-50/40 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700">
+                <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+                AI A（先發／執行者）
+              </span>
+              <input id="nameA" type="text" value="AI A · 創意起草" class="w-36 rounded-lg border border-blue-200 bg-white px-2 py-1 text-right text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none">
+            </div>
+            <textarea id="promptA" rows="2" class="w-full rounded-lg border border-blue-200/80 bg-white px-3 py-2 text-xs leading-relaxed text-slate-700 focus:border-blue-500 focus:outline-none" placeholder="輸入 AI A 的角色指令..."></textarea>
+          </div>
+
+          <!-- AI B Card -->
+          <div class="rounded-xl border border-teal-100 bg-teal-50/40 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700">
+                <span class="h-2.5 w-2.5 rounded-full bg-teal-600"></span>
+                AI B（把關／審查者）
+              </span>
+              <input id="nameB" type="text" value="AI B · 審稿編輯" class="w-36 rounded-lg border border-teal-200 bg-white px-2 py-1 text-right text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none">
+            </div>
+            <textarea id="promptB" rows="2" class="w-full rounded-lg border border-teal-200/80 bg-white px-3 py-2 text-xs leading-relaxed text-slate-700 focus:border-teal-500 focus:outline-none" placeholder="輸入 AI B 的角色指令..."></textarea>
+          </div>
+        </div>
+
+        <!-- Live API Settings (hidden in demo mode) -->
+        <div id="apiSettingsCard" class="glass-card hidden rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">API 連線設定</h2>
+            <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+              <input id="rememberKeys" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+              記住 Key
+            </label>
+          </div>
+
+          <!-- Provider A -->
+          <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-700">AI A 接口</span>
+              <select id="providerA" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700">
+                <option value="gemini" selected>Google Gemini API</option>
+                <option value="openai_compat">OpenAI 相容 API（OpenRouter等）</option>
+              </select>
+            </div>
+            <input id="modelA" type="text" value="gemini-2.5-flash" placeholder="模型名稱，例如 gemini-2.5-flash" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none">
+            <input id="endpointA" type="url" value="https://openrouter.ai/api/v1/chat/completions" placeholder="API Endpoint URL" class="hidden w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none">
+            <div class="relative">
+              <input id="keyA" type="password" placeholder="貼上 AI A 嘅 API Key" autocomplete="off" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 pr-12 text-xs text-slate-700 focus:border-blue-500 focus:outline-none">
+              <button type="button" data-toggle-key="keyA" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 hover:text-slate-700">顯示</button>
+            </div>
+          </div>
+
+          <!-- Provider B -->
+          <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-700">AI B 接口</span>
+              <select id="providerB" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700">
+                <option value="gemini" selected>Google Gemini API</option>
+                <option value="openai_compat">OpenAI 相容 API（OpenRouter等）</option>
+              </select>
+            </div>
+            <input id="modelB" type="text" value="gemini-2.5-flash" placeholder="模型名稱，例如 gemini-2.5-flash" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-teal-500 focus:outline-none">
+            <input id="endpointB" type="url" value="https://openrouter.ai/api/v1/chat/completions" placeholder="API Endpoint URL" class="hidden w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-teal-500 focus:outline-none">
+            <div class="relative">
+              <input id="keyB" type="password" placeholder="留空即自動共用 AI A 嘅 Key" autocomplete="off" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 pr-12 text-xs text-slate-700 focus:border-teal-500 focus:outline-none">
+              <button type="button" data-toggle-key="keyB" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 hover:text-slate-700">顯示</button>
+            </div>
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-500">
+            提示：喺香港可先用 Google AI Studio 申請免費額度 Gemini API Key。如果兩個 AI 都揀 Gemini，AI B 留空 Key 就會共用同一條 Key，只靠唔同嘅角色指令做「雙 AI 分工」。
+          </p>
+        </div>
+
+        <!-- Task Input -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">3. 輸入任務要求</h2>
+            <button id="btnClearInput" type="button" class="text-xs font-medium text-slate-400 hover:text-slate-700">清空</button>
+          </div>
+          <textarea id="taskInput" rows="3" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" placeholder="例如：幫我寫一段簡短親切嘅廣東話 IG 帖文，推介週末限時 9 折咖啡套裝。"></textarea>
+
+          <div class="flex gap-2">
+            <button id="btnRun" type="button" class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] disabled:opacity-50">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span>開始雙 AI 協作</span>
+            </button>
+            <button id="btnStop" type="button" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100">
+              停止
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Pipeline & Results -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+        <!-- Pipeline Status -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">協作進度</h2>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyAll" type="button" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-40" disabled>
+                複製全部對話
+              </button>
+              <button id="btnResetLog" type="button" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                重設紀錄
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+            <div id="step1Badge" class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-slate-500 transition">
+              1. AI A 初稿
+            </div>
+            <div id="step2Badge" class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-slate-500 transition">
+              2. AI B 審核
+            </div>
+            <div id="step3Badge" class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-slate-500 transition">
+              3. AI A 定稿
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversation Thread -->
+        <div class="glass-card flex min-h-[420px] flex-1 flex-col rounded-2xl p-4">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-sm font-bold text-slate-900">對話與交接紀錄</h2>
+            <span id="statusText" class="text-xs font-medium text-slate-400">準備就緒</span>
+          </div>
+
+          <div id="threadContainer" class="flex-1 space-y-4 overflow-y-auto pr-1">
+            <!-- Empty state -->
+            <div id="emptyState" class="flex h-full min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center">
+              <div class="mb-3 flex items-center -space-x-2">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 ring-2 ring-white">A</div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700 ring-2 ring-white">B</div>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">仲未有對話紀錄</p>
+              <p class="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
+                喺左邊輸入任務（或者直接用預設例子），撳「<strong>開始雙 AI 協作</strong>」，呢度會即時顯示佢哋點樣交接結果。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg"></div>
+
+  <script>
+    const PRESETS = {
+      copywriting: {
+        nameA: "AI A · 創意起草",
+        promptA: "你係一位熟識香港語氣嘅社交媒體文案編輯。請根據用戶需求寫出自然、親切、吸引人睇嘅廣東話／繁體中文初稿，重點清晰、簡潔易讀。",
+        nameB: "AI B · 審稿編輯",
+        promptB: "你係一位細心嘅資深審稿編輯。請審查 AI A 嘅初稿，指出 2-3 個具體可以改善嘅地方（例如語氣是否自然、行動呼籲夠唔夠清晰、有冇冗詞或潛在誤導），並提供簡短修改方向。",
+        sampleTask: "幫我寫一段簡短親切嘅廣東話 IG 帖文，推介週末限時 9 折咖啡套裝。"
+      },
+      devil: {
+        nameA: "AI A · 策劃顧問",
+        promptA: "你係一位實用主義策劃顧問。請就用戶問題提出一個清晰可行嘅方案，列明步驟同預期效果。",
+        nameB: "AI B · 挑錯專家",
+        promptB: "你係魔鬼代言人。請專注搵出 AI A 方案入面嘅盲點、潛在風險、成本考慮或執行難處，提出 3 個尖銳但具建設性嘅改善建議。",
+        sampleTask: "我想用最簡單嘅方法，每朝用 iPad 整理今日要做嘅 3 件重點工作。"
+      },
+      code: {
+        nameA: "AI A · 開發者",
+        promptA: "你係一位擅長簡潔實用程式碼嘅工程師。請根據需求寫出完整可執行嘅程式碼，加上簡短中文註解。",
+        nameB: "AI B · Code Review",
+        promptB: "你係負責 Code Review 嘅資深工程師。請檢查 AI A 嘅程式碼有冇 bug、邊界情況未處理、或者可以寫得更安全簡潔嘅地方，列出具體修正建議。",
+        sampleTask: "寫一段簡單嘅 JavaScript 函數，將港幣金額轉換為帶千分位逗號嘅字串（例如 12500 -> HK$12,500）。"
+      }
+    };
+
+    const DEMO_RESPONSES = {
+      copywriting: {
+        step1: `週末想飲返杯靚咖啡充電？☕✨
+
+今個星期六、日限定，精選咖啡豆／掛耳套裝全線 *9 折*！
+無論喺屋企慢沖定帶返工提神，一樣咁啱飲。
+
+📍 數量有限，售完即止
+👉 即刻 DM 我哋或者撳 Bio 連結留貨啦！
+
+#香港咖啡 #週末限定 #咖啡套裝 #HongKongCoffee`,
+        step2: `整體語氣自然、重點都齊，不過有 3 個位可以執得再好啲：
+1. *鉤子可以更具體*：開頭「想飲返杯靚咖啡」稍為普通，建議加入「唔使排隊／喺屋企都沖到」嘅畫面感。
+2. *優惠細節未夠清楚*：最好補返「9 折優惠只做到星期日幾點」或者「包唔包送貨／自取」，減少客人再 DM 問重複問題。
+3. *減少多餘標記*：初稿入面用咗 Markdown 星號 \**9 折**\，直接貼落 IG 係唔會變粗體嘅，記得走星號。`,
+        step3: `週末唔使出街排隊，喺屋企都沖到一杯香濃靚咖啡 ☕
+
+今個星期六至日（23:59 止）限定，精選咖啡豆／掛耳套裝一律 9 折！
+無論放假慢慢叹，定備定星期一返工提神都啱用。
+
+📦 支援順豐到付或門市自取
+👉 有興趣即刻 DM 我哋，或者去 Bio 連結落單留貨！
+
+#香港咖啡 #週末限定 #咖啡套裝 #HomeCafeHK`
+      },
+      devil: {
+        step1: `建議用「3 分鐘晨間啟動法」：
+1. 每朝開 iPad 喺「備忘錄」開一張新卡片，只寫 3 件今日必做事項。
+2. 每件事後面標明預計需時（例如 30 分鐘）。
+3. 放入 iPad 主畫面小工具，全日睇住唔好開太多分頁。`,
+        step2: `方案簡單易起步，但有 3 個常見盲點：
+1. *冇講點揀嗰 3 件事*：如果清單有 10 件事，朝早會諗好耐揀邊 3 件，結果拖延咗。
+2. *無考慮突發插隊*：一旦晏晝有急事，成張卡片就亂晒，冇備用處理規則。
+3. *缺少收工回顧*：今日做唔完嗰件，聽日點處理？如果淨係開新卡，會愈積愈多。`,
+        step3: `升級版「3 分鐘晨間啟動法」：
+1. *前一晚先寫好*：臨收工寫定聽日必做 3 件事（1 件最重要 ＋ 2 件快速完成），第二朝直接開工唔使糾結。
+2. *標註時間同緩衝*：每件事寫上預計需時，中間預留 30 分鐘「突發緩衝區」，有人插隊都唔會崩盤。
+3. *只放 1 張固定備忘錄*：唔使日日開新卡，做完就剔走；未做完嘅順延去第二日「最重要」嗰格，保持主畫面清爽。`
+      },
+      code: {
+        step1: `function formatHKD(amount) {
+  // 將數字轉為 HK$ 加千分位格式
+  return 'HK$' + Number(amount).toLocaleString('en-HK');
+}
+
+// 測試
+console.log(formatHKD(12500)); // HK$12,500`,
+        step2: `呢段寫法夠簡潔，但有 3 個邊界情況未處理：
+1. *無效輸入會出 NaN*：如果傳入 \null\、\""\ 或 \"abc"\，會輸出 \HK$NaN\。
+2. *小數位唔一致*：例如 \12500.5\ 會顯示 \HK$12,500.5\，唔係標準貨幣格式。
+3. *負數符號位置*：\-500\ 會變成 \HK$-500\，正常應該係 \-HK$500\。`,
+        step3: `function formatHKD(amount, showDecimals = false) {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return 'HK$0';
+
+  const absFormatted = Math.abs(num).toLocaleString('en-HK', {
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: showDecimals ? 2 : 0
+  });
+
+  return (num < 0 ? '-' : '') + 'HK$' + absFormatted;
+}
+
+// 測試
+console.log(formatHKD(12500));        // HK$12,500
+console.log(formatHKD(-500));         // -HK$500
+console.log(formatHKD(12500.5, true));// HK$12,500.50
+console.log(formatHKD('abc'));        // HK$0`
+      }
+    };
+
+    const state = {
+      mode: 'demo',
+      preset: 'copywriting',
+      running: false,
+      abortController: null,
+      messages: []
+    };
+
+    const el = {
+      btnModeDemo: document.getElementById('btnModeDemo'),
+      btnModeLive: document.getElementById('btnModeLive'),
+      demoBanner: document.getElementById('demoBanner'),
+      liveBanner: document.getElementById('liveBanner'),
+      apiSettingsCard: document.getElementById('apiSettingsCard'),
+      roundsSelect: document.getElementById('roundsSelect'),
+      nameA: document.getElementById('nameA'),
+      promptA: document.getElementById('promptA'),
+      nameB: document.getElementById('nameB'),
+      promptB: document.getElementById('promptB'),
+      providerA: document.getElementById('providerA'),
+      modelA: document.getElementById('modelA'),
+      endpointA: document.getElementById('endpointA'),
+      keyA: document.getElementById('keyA'),
+      providerB: document.getElementById('providerB'),
+      modelB: document.getElementById('modelB'),
+      endpointB: document.getElementById('endpointB'),
+      keyB: document.getElementById('keyB'),
+      rememberKeys: document.getElementById('rememberKeys'),
+      taskInput: document.getElementById('taskInput'),
+      btnClearInput: document.getElementById('btnClearInput'),
+      btnRun: document.getElementById('btnRun'),
+      btnStop: document.getElementById('btnStop'),
+      btnCopyAll: document.getElementById('btnCopyAll'),
+      btnResetLog: document.getElementById('btnResetLog'),
+      step1Badge: document.getElementById('step1Badge'),
+      step2Badge: document.getElementById('step2Badge'),
+      step3Badge: document.getElementById('step3Badge'),
+      threadContainer: document.getElementById('threadContainer'),
+      emptyState: document.getElementById('emptyState'),
+      statusText: document.getElementById('statusText'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden');
+      el.toast.classList.remove('toast-enter');
+      void el.toast.offsetWidth;
+      el.toast.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製到剪貼簿');
+          return;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已複製到剪貼簿');
+      } catch (_) {
+        showToast('未能自動複製，請手動選取文字');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSimpleMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\\(.+?)\\/g, '<strong>$1</strong>');
+      safe = safe.replace(/([^\n]+)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 text-[12px] text-slate-800">$1</code>');
+      return safe;
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      el.nameA.value = p.nameA;
+      el.promptA.value = p.promptA;
+      el.nameB.value = p.nameB;
+      el.promptB.value = p.promptB;
+      if (!el.taskInput.value.trim() || Object.values(PRESETS).some(x => x.sampleTask === el.taskInput.value.trim())) {
+        el.taskInput.value = p.sampleTask;
+      }
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === key;
+        btn.className = active
+          ? 'preset-btn rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-left text-xs font-semibold text-blue-800 transition hover:bg-blue-100'
+          : 'preset-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const isLive = mode === 'live';
+      el.btnModeDemo.className = isLive
+        ? 'rounded-lg px-3 py-1.5 text-slate-600 transition hover:text-slate-900'
+        : 'rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm transition';
+      el.btnModeLive.className = isLive
+        ? 'rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm transition'
+        : 'rounded-lg px-3 py-1.5 text-slate-600 transition hover:text-slate-900';
+      el.demoBanner.classList.toggle('hidden', isLive);
+      el.liveBanner.classList.toggle('hidden', !isLive);
+      el.apiSettingsCard.classList.toggle('hidden', !isLive);
+    }
+
+    function syncProviderUI(which) {
+      const prov = which === 'A' ? el.providerA.value : el.providerB.value;
+      const modelInput = which === 'A' ? el.modelA : el.modelB;
+      const endpointInput = which === 'A' ? el.endpointA : el.endpointB;
+      const isCompat = prov === 'openai_compat';
+      endpointInput.classList.toggle('hidden', !isCompat);
+      if (isCompat && modelInput.value === 'gemini-2.5-flash') {
+        modelInput.value = 'openai/gpt-4o-mini';
+      } else if (!isCompat && modelInput.value === 'openai/gpt-4o-mini') {
+        modelInput.value = 'gemini-2.5-flash';
+      }
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        if (!el.rememberKeys.checked) {
+          localStorage.removeItem('dual_ai_bridge_keys');
+          return;
+        }
+        localStorage.setItem('dual_ai_bridge_keys', JSON.stringify({
+          providerA: el.providerA.value,
+          modelA: el.modelA.value,
+          endpointA: el.endpointA.value,
+          keyA: el.keyA.value,
+          providerB: el.providerB.value,
+          modelB: el.modelB.value,
+          endpointB: el.endpointB.value,
+          keyB: el.keyB.value
+        }));
+      } catch (_) {}
+    }
+
+    function loadSettingsFromStorage() {
+      try {
+        const raw = localStorage.getItem('dual_ai_bridge_keys');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.providerA) el.providerA.value = data.providerA;
+        if (data.modelA) el.modelA.value = data.modelA;
+        if (data.endpointA) el.endpointA.value = data.endpointA;
+        if (data.keyA) el.keyA.value = data.keyA;
+        if (data.providerB) el.providerB.value = data.providerB;
+        if (data.modelB) el.modelB.value = data.modelB;
+        if (data.endpointB) el.endpointB.value = data.endpointB;
+        if (data.keyB) el.keyB.value = data.keyB;
+        el.rememberKeys.checked = true;
+        syncProviderUI('A');
+        syncProviderUI('B');
+      } catch (_) {}
+    }
+
+    function updateStepsUI(activeStep, doneSteps = []) {
+      const rounds = Number(el.roundsSelect.value);
+      el.step3Badge.classList.toggle('opacity-40', rounds < 3);
+      const map = [
+        { num: 1, node: el.step1Badge, activeCls: 'step-active', label: '1. AI A 初稿' },
+        { num: 2, node: el.step2Badge, activeCls: 'step-active-b', label: '2. AI B 審核' },
+        { num: 3, node: el.step3Badge, activeCls: 'step-active', label: '3. AI A 定稿' }
+      ];
+      map.forEach(item => {
+        item.node.className = 'rounded-xl border px-2 py-2.5 transition';
+        if (rounds < item.num) {
+          item.node.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-300');
+          item.node.textContent = item.label;
+        } else if (doneSteps.includes(item.num)) {
+          item.node.classList.add('step-done');
+          item.node.textContent = '✓ ' + item.label;
+        } else if (activeStep === item.num) {
+          item.node.classList.add(item.activeCls);
+          item.node.textContent = item.label + '…';
+        } else {
+          item.node.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-500');
+          item.node.textContent = item.label;
+        }
+      });
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderThread(typingRole = null) {
+      if (state.messages.length === 0 && !typingRole) {
+        el.threadContainer.innerHTML = '';
+        el.threadContainer.appendChild(el.emptyState);
+        el.emptyState.classList.remove('hidden');
+        el.btnCopyAll.disabled = true;
+        return;
+      }
+      el.btnCopyAll.disabled = state.messages.length === 0;
+      const html = state.messages.map((m, idx) => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[88%] rounded-2xl rounded-tr-sm bg-slate-900 px-4 py-3 text-sm text-white shadow-sm">
+                <div class="mb-1 flex items-center justify-between gap-4 text-[11px] text-slate-300">
+                  <span class="font-semibold">你嘅任務</span>
+                  <span>${escapeHtml(m.time)}</span>
+                </div>
+                <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+              </div>
+            </div>`;
+        }
+        if (m.role === 'error') {
+          return `
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <div class="mb-1 font-bold text-xs">連線出錯 · ${escapeHtml(m.sender)}</div>
+              <div class="whitespace-pre-wrap leading-relaxed text-xs">${escapeHtml(m.text)}</div>
+            </div>`;
+        }
+        const isA = m.role === 'A';
+        const wrapCls = isA ? 'border-blue-100 bg-blue-50/50' : 'border-teal-100 bg-teal-50/50';
+        const badgeCls = isA ? 'bg-blue-600 text-white' : 'bg-teal-600 text-white';
+        const tagCls = isA ? 'text-blue-700' : 'text-teal-700';
+        return `
+          <div class="rounded-2xl border ${wrapCls} p-4 shadow-sm">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${badgeCls}">${isA ? 'A' : 'B'}</span>
+                <span class="truncate text-xs font-bold ${tagCls}">${escapeHtml(m.sender)}</span>
+                <span class="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-500 border border-slate-200/70">${escapeHtml(m.stepLabel)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">${escapeHtml(m.time)}</span>
+                <button type="button" data-copy-idx="${idx}" class="copy-msg-btn rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">複製</button>
+              </div>
+            </div>
+            <div class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">${formatSimpleMarkdown(m.text)}</div>
+          </div>`;
+      }).join('');
+
+      const typingHtml = typingRole ? `
+        <div class="flex items-center gap-3 rounded-2xl border border-dashed ${typingRole === 'A' ? 'border-blue-200 bg-blue-50/30' : 'border-teal-200 bg-teal-50/30'} px-4 py-3 text-xs font-medium text-slate-600">
+          <div class="flex items-center gap-1">
+            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
+            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
+            <span class="typing-dot h-2 w-2 rounded-full ${typingRole === 'A' ? 'bg-blue-500' : 'bg-teal-500'}"></span>
+          </div>
+          <span>${typingRole === 'A' ? escapeHtml(el.nameA.value) : escapeHtml(el.nameB.value)} 正在思考回覆…</span>
+        </div>` : '';
+
+      el.threadContainer.innerHTML = html + typingHtml;
+      el.threadContainer.scrollTop = el.threadContainer.scrollHeight;
+    }
+
+    function sleep(ms, signal) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, ms);
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            clearTimeout(timer);
+            reject(new DOMException('Aborted', 'AbortError'));
+          }, { once: true });
+        }
+      });
+    }
+
+    async function callRealAPI(which, systemPrompt, userMessage, signal) {
+      const provider = which === 'A' ? el.providerA.value : el.providerB.value;
+      const model = (which === 'A' ? el.modelA.value : el.modelB.value).trim();
+      const endpoint = (which === 'A' ? el.endpointA.value : el.endpointB.value).trim();
+      let apiKey = (which === 'A' ? el.keyA.value : el.keyB.value).trim();
+      if (!apiKey && which === 'B' && provider === el.providerA.value) {
+        apiKey = el.keyA.value.trim();
+      }
+      if (!apiKey) {
+        throw new Error(請先填寫 AI ${which} 嘅 API Key（或者切換返「示範模式」試玩）。);
+      }
+      if (!model) {
+        throw new Error(請先填寫 AI ${which} 嘅模型名稱。);
+      }
+
+      if (provider === 'gemini') {
+        const url = https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)};
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userMessage }] }]
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error?.message || HTTP ${res.status} 錯誤);
+        }
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
+        if (!text) throw new Error('API 冇返回文字內容。');
+        return text;
+      } else {
+        if (!endpoint || !endpoint.startsWith('https://')) {
+          throw new Error('OpenAI 相容 Endpoint 必須係有效嘅 https:// 網址。');
+        }
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': Bearer ${apiKey}
+          },
+          signal,
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userMessage }
+            ]
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error?.message || HTTP ${res.status} 錯誤);
+        }
+        const text = data?.choices?.[0]?.message?.content?.trim();
+        if (!text) throw new Error('API 冇返回文字內容。');
+        return text;
+      }
+    }
+
+    async function runCollaboration() {
+      const task = el.taskInput.value.trim();
+      if (!task) {
+        showToast('請先輸入任務要求');
+        el.taskInput.focus();
+        return;
+      }
+
+      if (state.mode === 'live') {
+        saveSettingsToStorage();
+      }
+
+      state.running = true;
+      state.abortController = new AbortController();
+      const signal = state.abortController.signal;
+      const rounds = Number(el.roundsSelect.value);
+      const nameA = el.nameA.value.trim() || 'AI A';
+      const nameB = el.nameB.value.trim() || 'AI B';
+      const sysA = el.promptA.value.trim();
+      const sysB = el.promptB.value.trim();
+
+      el.btnRun.disabled = true;
+      el.btnStop.classList.remove('hidden');
+      state.messages.push({ role: 'user', text: task, time: nowTime() });
+      renderThread('A');
+      updateStepsUI(1, []);
+      el.statusText.textContent = '步驟 1 進行中…';
+
+      const demoSet = DEMO_RESPONSES[state.preset] || DEMO_RESPONSES.copywriting;
+      const isCustomDemo = state.mode === 'demo' && task !== PRESETS[state.preset].sampleTask;
+
+      try {
+        // Step 1: AI A Draft
+        let replyA1 = '';
+        if (state.mode === 'demo') {
+          await sleep(850, signal);
+          replyA1 = isCustomDemo
+            ? 【示範回覆｜針對你嘅任務】\n「${task}」\n\n以下係 ${nameA} 幫你草擬嘅第一版結構：\n1. 先用一句簡短吸睛嘅開場講出重點。\n2. 用 2-3 點條列核心好處或執行步驟，方便手機閱讀。\n3. 最後加一個清晰嘅下一步行動（例如即刻試做／聯絡留位）。
+            : demoSet.step1;
+        } else {
+          replyA1 = await callRealAPI('A', sysA, 用戶任務：\n${task}, signal);
+        }
+        state.messages.push({ role: 'A', sender: nameA, stepLabel: '步驟 1 · 初稿', text: replyA1, time: nowTime() });
+        updateStepsUI(2, [1]);
+        el.statusText.textContent = '步驟 2 進行中…';
+        renderThread('B');
+
+        // Step 2: AI B Review
+        let replyB = '';
+        if (state.mode === 'demo') {
+          await sleep(950, signal);
+          replyB = isCustomDemo
+            ? 【示範審核｜${nameB} 檢查結果】\n睇過 ${nameA} 嘅初稿，有幾個具體位可以再優化：\n1. 開場可以再貼地啲，直接講清楚對象同解決到咩問題。\n2. 補充具體數字、時間或限制條件，減少讀者疑惑。\n3. 刪走多餘嘅修飾詞，令手機畫面更易一眼睇晒。
+            : demoSet.step2;
+        } else {
+          const promptForB = 用戶原本嘅任務：\n${task}\n\n${nameA} 剛才寫咗以下初稿：\n${replyA1}\n\n請根據你嘅角色要求進行審查並提出具體改善建議。;
+          replyB = await callRealAPI('B', sysB, promptForB, signal);
+        }
+        state.messages.push({ role: 'B', sender: nameB, stepLabel: '步驟 2 · 審核意見', text: replyB, time: nowTime() });
+
+        if (rounds >= 3) {
+          updateStepsUI(3, [1, 2]);
+          el.statusText.textContent = '步驟 3 進行中…';
+          renderThread('A');
+
+          // Step 3: AI A Final Revision
+          let replyA2 = '';
+          if (state.mode === 'demo') {
+            await sleep(900, signal);
+            replyA2 = isCustomDemo
+              ? 【示範定稿｜吸收 ${nameB} 意見後】\n針對「${task}」：\n• 重點明確化：直接交代核心價值與對象。\n• 補充細節：加入實際條件、步驟與時間節點。\n• 精簡排版：改成短句同重點條列，啱晒手機即時閱覽同分享。\n\n（切換到右上角「真實 API」並填 Key，就會由真模型即時幫你度身寫出定稿！）
+              : demoSet.step3;
+          } else {
+            const promptForA2 = 用戶原本嘅任務：\n${task}\n\n你剛才嘅初稿：\n${replyA1}\n\n${nameB} 嘅審核意見：\n${replyB}\n\n請結合審核意見，直接輸出最終修訂定稿（唔好重覆解釋修改過程，除非必要）。;
+            replyA2 = await callRealAPI('A', sysA, promptForA2, signal);
+          }
+          state.messages.push({ role: 'A', sender: nameA, stepLabel: '步驟 3 · 修訂定稿', text: replyA2, time: nowTime() });
+          updateStepsUI(0, [1, 2, 3]);
+        } else {
+          updateStepsUI(0, [1, 2]);
+        }
+
+        el.statusText.textContent = '協作完成';
+        renderThread(null);
+        showToast('雙 AI 協作已完成');
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          el.statusText.textContent = '已停止';
+          renderThread(null);
+          showToast('已手動停止');
+        } else {
+          state.messages.push({ role: 'error', sender: state.mode === 'live' ? 'API 呼叫' : '示範模式', text: err.message || String(err), time: nowTime() });
+          el.statusText.textContent = '發生錯誤';
+          renderThread(null);
+        }
+      } finally {
+        state.running = false;
+        state.abortController = null;
+        el.btnRun.disabled = false;
+        el.btnStop.classList.add('hidden');
+      }
+    }
+
+    // Event bindings
+    el.btnModeDemo.addEventListener('click', () => setMode('demo'));
+    el.btnModeLive.addEventListener('click', () => setMode('live'));
+    el.providerA.addEventListener('change', () => syncProviderUI('A'));
+    el.providerB.addEventListener('change', () => syncProviderUI('B'));
+    el.roundsSelect.addEventListener('change', () => updateStepsUI(0, []));
+    el.rememberKeys.addEventListener('change', saveSettingsToStorage);
+    el.btnClearInput.addEventListener('click', () => {
+      el.taskInput.value = '';
+      el.taskInput.focus();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    document.querySelectorAll('[data-toggle-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.toggleKey);
+        if (!input) return;
+        const hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? '隱藏' : '顯示';
+      });
+    });
+
+    el.btnRun.addEventListener('click', runCollaboration);
+    el.btnStop.addEventListener('click', () => {
+      if (state.abortController) state.abortController.abort();
+    });
+
+    el.btnResetLog.addEventListener('click', () => {
+      if (state.running && state.abortController) state.abortController.abort();
+      state.messages = [];
+      updateStepsUI(0, []);
+      el.statusText.textContent = '準備就緒';
+      renderThread(null);
+      showToast('已重設對話紀錄');
+    });
+
+    el.btnCopyAll.addEventListener('click', () => {
+      const full = state.messages
+        .filter(m => m.role !== 'error')
+        .map(m => m.role === 'user' ? 【任務】\n${m.text} : 【${m.sender}｜${m.stepLabel}】\n${m.text})
+        .join('\n\n---\n\n');
+      if (full) copyText(full);
+    });
+
+    el.threadContainer.addEventListener('click', e => {
+      const btn = e.target.closest('.copy-msg-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.copyIdx);
+      const msg = state.messages[idx];
+      if (msg && msg.text) copyText(msg.text);
+    });
+
+    // Init
+    applyPreset('copywriting');
+    loadSettingsFromStorage();
+    updateStepsUI(0, []);
+  </script>
+</body>
+</html>
